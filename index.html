@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Spor">
+<meta name="theme-color" content="#0a0a0f">
+<title>Spor Programı</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --bg2: #12121a;
+  --bg3: #1a1a26;
+  --border: rgba(255,255,255,0.06);
+  --text: #f0f0f8;
+  --muted: rgba(240,240,248,0.4);
+  --dim: rgba(240,240,248,0.15);
+  --push: #ff6b8a;
+  --pull: #6b9fff;
+  --legs: #6bffa0;
+  --swim: #6be8ff;
+  --cardio: #ffb86b;
+  --supp: #a8ff6b;
+  --drug: #ffdd6b;
+  --inj: #ff9f6b;
+  --arim: #c06bff;
+  --food: #6bd4ff;
+  --accent: #ff6b8a;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%; width: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+/* HEADER */
+.header {
+  padding: 16px 20px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.header-left h1 {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--push), var(--pull));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-left .date-str {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 2px;
+  letter-spacing: 0.05em;
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.notif-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  color: var(--text);
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notif-btn.active { border-color: var(--supp); color: var(--supp); }
+
+/* DAY TABS */
+.day-tabs {
+  display: flex;
+  gap: 6px;
+  padding: 12px 16px;
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+.day-tabs::-webkit-scrollbar { display: none; }
+
+.day-tab {
+  flex-shrink: 0;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 52px;
+}
+
+.day-tab .day-name { font-size: 11px; }
+.day-tab .day-num  { font-size: 15px; font-weight: 800; }
+.day-tab .day-type { font-size: 9px; margin-top: 1px; opacity: 0.7; }
+
+.day-tab.active {
+  background: var(--bg3);
+  border-color: var(--accent);
+  color: var(--text);
+}
+.day-tab.today { border-color: rgba(255,107,138,0.4); }
+.day-tab.push  .day-type { color: var(--push); }
+.day-tab.pull  .day-type { color: var(--pull); }
+.day-tab.legs  .day-type { color: var(--legs); }
+.day-tab.swim  .day-type { color: var(--swim); }
+
+/* CURRENT TIME BAR */
+.time-bar {
+  padding: 8px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.time-now {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px;
+  font-weight: 300;
+  letter-spacing: -1px;
+  color: var(--text);
+}
+
+.next-item {
+  flex: 1;
+  background: var(--bg2);
+  border-radius: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+}
+.next-label { font-size: 9px; color: var(--muted); font-family: 'DM Mono', monospace; letter-spacing: 0.08em; }
+.next-text  { font-size: 12px; font-weight: 600; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* SCROLL CONTENT */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 16px 16px;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* DAY HEADER BADGE */
+.day-header-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+/* TIMELINE ITEMS */
+.timeline { display: flex; flex-direction: column; gap: 4px; }
+
+.t-item {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  transition: all 0.15s;
+  position: relative;
+}
+
+.t-item.past { opacity: 0.35; }
+.t-item.now  { border-color: var(--accent); background: rgba(255,107,138,0.05); }
+.t-item.now::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 3px;
+  background: var(--accent);
+  border-radius: 3px 0 0 3px;
+}
+
+.t-time {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+  min-width: 38px;
+  padding-top: 1px;
+  font-weight: 400;
+}
+
+.t-body { flex: 1; min-width: 0; }
+.t-title { font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+.t-pills { display: flex; flex-wrap: wrap; gap: 4px; }
+
+.pill {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  font-family: 'DM Mono', monospace;
+}
+
+.pill-supp  { background: rgba(168,255,107,0.12); color: var(--supp); }
+.pill-drug  { background: rgba(255,221,107,0.12); color: var(--drug); }
+.pill-inj   { background: rgba(255,159,107,0.12); color: var(--inj);  border: 1px solid rgba(255,159,107,0.3); }
+.pill-arim  { background: rgba(192,107,255,0.12); color: var(--arim); border: 1px solid rgba(192,107,255,0.3); }
+.pill-food  { background: rgba(107,212,255,0.12); color: var(--food); }
+.pill-train { background: rgba(255,107,138,0.12); color: var(--push); }
+.pill-cardio{ background: rgba(255,184,107,0.12); color: var(--cardio); }
+.pill-swim  { background: rgba(107,232,255,0.12); color: var(--swim); }
+
+/* WORKOUT SECTION */
+.workout-section {
+  margin-top: 12px;
+  background: var(--bg2);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.workout-header {
+  padding: 12px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.workout-group { padding: 10px 14px; border-bottom: 1px solid var(--border); }
+.workout-group:last-child { border-bottom: none; }
+.muscle-name {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.exercise-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+}
+.ex-name  { font-size: 13px; font-weight: 600; }
+.ex-brand { font-size: 10px; color: var(--muted); font-family: 'DM Mono', monospace; }
+.ex-sets  {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: right;
+  flex-shrink: 0;
+  margin-left: 8px;
+}
+.ex-sets .warm { color: var(--cardio); display: block; }
+.ex-sets .work { color: var(--supp); display: block; }
+
+/* MEAL SECTION */
+.meal-section {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.meal-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.meal-time  { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+.meal-title { font-size: 12px; font-weight: 700; margin: 3px 0; }
+.meal-body  { font-size: 11px; color: var(--muted); line-height: 1.5; }
+.meal-macro {
+  margin-top: 5px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--supp);
+}
+
+.macro-strip {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+.macro-box {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+}
+.macro-val { font-size: 16px; font-weight: 800; font-family: 'DM Mono', monospace; }
+.macro-lbl { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+/* PHASE NOTICE */
+.phase-notice {
+  margin-top: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.5;
+  border: 1px solid;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  display: flex;
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.nav-btn {
+  flex: 1;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 600;
+  background: none;
+  border: none;
+  transition: color 0.15s;
+}
+.nav-btn svg { width: 20px; height: 20px; }
+.nav-btn.active { color: var(--accent); }
+
+/* PAGES */
+.page { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+.page.active { display: flex; }
+
+/* CYCLE PAGE */
+.cycle-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  scrollbar-width: none;
+}
+.cycle-content::-webkit-scrollbar { display: none; }
+
+.week-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  margin-bottom: 4px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+}
+.week-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--muted);
+  min-width: 42px;
+  font-weight: 500;
+}
+.week-pills { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.week-row.active-week { border-color: var(--accent); }
+.week-row.phase2 { border-color: rgba(107,159,255,0.3); }
+.week-row.phase3 { border-color: rgba(192,107,255,0.3); }
+
+/* SETTINGS PAGE */
+.settings-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 12px 16px 16px;
+  scrollbar-width: none;
+}
+.settings-content::-webkit-scrollbar { display: none; }
+
+.setting-group {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.setting-group-title {
+  padding: 12px 14px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+}
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  border-top: 1px solid var(--border);
+}
+.setting-label { font-size: 14px; font-weight: 600; }
+.setting-sub   { font-size: 11px; color: var(--muted); margin-top: 2px; }
+.setting-val   { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); }
+
+.big-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-bottom: 8px;
+  transition: opacity 0.15s;
+}
+.big-btn:active { opacity: 0.7; }
+.big-btn.primary { background: var(--push); color: #0a0a0f; }
+.big-btn.secondary { background: var(--bg2); color: var(--text); border: 1px solid var(--border); }
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: calc(80px + var(--safe-bottom));
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 18px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s;
+  white-space: nowrap;
+  z-index: 999;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ACL warning */
+.acl-warn {
+  background: rgba(255,107,138,0.08);
+  border: 1px solid rgba(255,107,138,0.25);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 11px;
+  color: var(--push);
+  margin-bottom: 6px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <div class="header">
+    <div class="header-left">
+      <h1>SPOR</h1>
+      <div class="date-str" id="date-str">YÜKLENİYOR...</div>
+    </div>
+    <div class="header-right">
+      <button class="notif-btn" id="notif-btn" onclick="requestNotifications()">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        BİLDİRİM
+      </button>
+    </div>
+  </div>
+
+  <div class="day-tabs" id="day-tabs"></div>
+
+  <div class="time-bar">
+    <div class="time-now" id="time-now">00:00</div>
+    <div class="next-item">
+      <div class="next-label">SIRADAKI</div>
+      <div class="next-text" id="next-text">—</div>
+    </div>
+  </div>
+
+  <div class="content" id="day-content"></div>
+
+</div>
+
+<!-- CYCLE PAGE -->
+<div class="page" id="page-cycle">
+  <div class="header">
+    <div class="header-left">
+      <h1>DÖNGÜ</h1>
+      <div class="date-str">12 HAFTALIK TAKVİM</div>
+    </div>
+  </div>
+  <div class="cycle-content" id="cycle-content"></div>
+</div>
+
+<!-- SETTINGS PAGE -->
+<div class="page" id="page-settings">
+  <div class="header">
+    <div class="header-left">
+      <h1>AYARLAR</h1>
+      <div class="date-str">PROGRAM BİLGİLERİ</div>
+    </div>
+  </div>
+  <div class="settings-content">
+    <div class="setting-group">
+      <div class="setting-group-title">DÖNGÜ</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Başlangıç Tarihi</div></div>
+        <div class="setting-val" id="cycle-start-display">20 Nisan 2026</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Mevcut Hafta</div><div class="setting-sub">Döngü başlamadı</div></div>
+        <div class="setting-val" id="current-week-display">—</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-group-title">PROGRAM</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Split</div></div>
+        <div class="setting-val">PPL × 5 gün</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Antrenman Saati</div></div>
+        <div class="setting-val">17:00</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Cardio</div></div>
+        <div class="setting-val">20–25 dk post</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Yüzme</div></div>
+        <div class="setting-val">Cmt + Paz</div>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-group-title">HEDEF MAKROLAR</div>
+      <div class="setting-row">
+        <div><div class="setting-label">Antrenman günleri</div></div>
+        <div class="setting-val">2100 kcal</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Cardio / Yüzme</div></div>
+        <div class="setting-val">1800 kcal</div>
+      </div>
+      <div class="setting-row">
+        <div><div class="setting-label">Protein hedef</div></div>
+        <div class="setting-val">200–225g</div>
+      </div>
+    </div>
+
+    <button class="big-btn primary" onclick="requestNotifications()">🔔 Bildirimleri Aç</button>
+    <button class="big-btn secondary" onclick="showToast('Ana ekrana ekle: Safari menüsü → Giriş Ekranına Ekle')">📱 Ana Ekrana Ekle</button>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="nav-home" onclick="switchPage('home')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    BUGÜN
+  </button>
+  <button class="nav-btn" id="nav-cycle" onclick="switchPage('cycle')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    DÖNGÜ
+  </button>
+  <button class="nav-btn" id="nav-settings" onclick="switchPage('settings')">
+    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    AYARLAR
+  </button>
+</div>
+
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const CYCLE_START = new Date('2026-04-20');
+const DAYS = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+const MONTHS = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+
+// Day types: 0=Sun,1=Mon,2=Tue,3=Wed,4=Thu,5=Fri,6=Sat
+const DAY_TYPES = {
+  0: { label: 'YÜZ', color: 'swim',   name: 'Yüzme' },
+  1: { label: 'PUS', color: 'push',   name: 'Push + Cardio' },
+  2: { label: 'PUL', color: 'pull',   name: 'Pull + Cardio' },
+  3: { label: 'LEG', color: 'legs',   name: 'Legs + Cardio' },
+  4: { label: 'PU2', color: 'push',   name: 'Push 2 + Cardio' },
+  5: { label: 'PL2', color: 'pull',   name: 'Pull 2 + Cardio' },
+  6: { label: 'YÜZ', color: 'swim',   name: 'Yüzme' },
+};
+
+function isInjDay() { return true; }  // Her gün enjeksiyon (Test P + Mast günlük)
+function isArimDay() {  // Gün aşırı (EOD) — döngü başlangıcından itibaren çift günler
+  const diffDays = Math.floor((new Date() - CYCLE_START) / (24*3600*1000));
+  return diffDays >= 0 && diffDays % 2 === 0;
+}
+function isRetaDay(dow) { return dow === 1; }  // Retatrutide sadece Pazartesi
+function isTrainDay(dow){ return [1,2,3,4,5].includes(dow); }
+function isSwimDay(dow) { return [0,6].includes(dow); }
+
+function getCurrentWeek() {
+  const now = new Date();
+  const diff = now - CYCLE_START;
+  if (diff < 0) return 0;
+  return Math.floor(diff / (7 * 24 * 3600 * 1000)) + 1;
+}
+
+// ─── SCHEDULE PER DAY ─────────────────────────────────────────────────────
+function getSchedule(dow, week) {
+  const train = isTrainDay(dow);
+  const swim  = isSwimDay(dow);
+  const arim  = isArimDay();
+  const reta  = isRetaDay(dow);
+  const w6    = week >= 6;   // Tren Acetate başlangıç
+  const w7    = week >= 7;   // Oxandrolone başlangıç
+
+  let items = [];
+
+  // 08:30 — GH aç karnına (kahvaltıdan önce)
+  items.push({ time: '08:30', title: 'GH (Aç Karna)',
+    pills: [
+      {t:'💉 GH 3 IU', c:'inj'},
+      ...(reta ? [{t:'💉 Retatrutide 3mg', c:'drug'}] : []),
+    ]
+  });
+
+  items.push({ time: '09:00', title: 'Sabah Supplement',
+    pills: [
+      {t:'Probiata', c:'supp'}, {t:'B12', c:'supp'},
+      ...(arim ? [{t:'Arimidex 0.5mg', c:'arim'}] : []),
+    ]
+  });
+
+  items.push({ time: '09:30', title: 'Kahvaltı',
+    pills: [
+      {t:'Kahvaltı', c:'food'},
+      {t:'D3', c:'supp'}, {t:'Omega-3', c:'supp'},
+      {t:'Milk Thistle', c:'supp'}, {t:'Bromelain', c:'supp'},
+      {t:'Gentle Iron', c:'supp'},
+      ...(w7 ? [{t:'Oxandrolone 20mg', c:'drug'}] : []),
+    ]
+  });
+
+  if (swim) {
+    items.push({ time: '10:30', title: 'Yüzme', pills: [{t:'🏊 45–60 dk', c:'swim'}] });
+    items.push({ time: '12:00', title: 'Post-Swim', pills: [{t:'Whey Protein', c:'supp'}, {t:'Muz/Bal', c:'food'}] });
+  }
+
+  items.push({ time: '12:30', title: 'Öğle',
+    pills: [
+      {t:'Öğle Yemeği', c:'food'},
+      {t:'No Niacin', c:'supp'}, {t:'Omega-3 (2.doz)', c:'supp'},
+      ...(swim ? [{t:'Selenium', c:'supp'}] : []),
+    ]
+  });
+
+  if (train) {
+    items.push({ time: '15:30', title: 'Pre-Workout',
+      pills: [{t:'Rice Cream', c:'supp'}, {t:'Selenium', c:'supp'}]
+    });
+    items.push({ time: '17:00', title: '🏋 Antrenman Başlıyor!',
+      pills: [{t:DAY_TYPES[dow].name.replace(' + Cardio',''), c:'train'}]
+    });
+    items.push({ time: '18:30', title: '🚴 Cardio',
+      pills: [{t:'20–25 dk koşu bandı / bisiklet', c:'cardio'}]
+    });
+  } else {
+    items.push({ time: '15:30', title: 'Ara Öğün',
+      pills: [{t:'Süzme Peynir', c:'food'}, {t:'Badem', c:'food'}]
+    });
+  }
+
+  if (train) {
+    items.push({ time: '19:00', title: 'Post-Workout',
+      pills: [
+        {t:'💉 Test Prop ~57mg', c:'inj'}, {t:'💉 Masteron ~71mg', c:'inj'},
+        ...(w6 ? [{t:'💉 Tren Ace ~21mg', c:'drug'}] : []),
+        {t:'Whey Protein', c:'supp'}, {t:'Rice Cream', c:'supp'},
+      ]
+    });
+    items.push({ time: '20:00', title: 'Akşam Yemeği',
+      pills: [
+        {t:'Akşam Yemeği', c:'food'},
+        ...(w7 ? [{t:'Oxandrolone 20mg', c:'drug'}] : []),
+      ]
+    });
+  } else {
+    items.push({ time: '19:00', title: 'Günlük Enjeksiyon',
+      pills: [
+        {t:'💉 Test Prop ~57mg', c:'inj'}, {t:'💉 Masteron ~71mg', c:'inj'},
+        ...(w6 ? [{t:'💉 Tren Ace ~21mg', c:'drug'}] : []),
+      ]
+    });
+    items.push({ time: '19:30', title: 'Akşam Yemeği',
+      pills: [
+        {t:'Akşam Yemeği', c:'food'},
+        ...(w7 ? [{t:'Oxandrolone 20mg', c:'drug'}] : []),
+      ]
+    });
+  }
+
+  items.push({ time: '22:00', title: 'Zinc + Ator',
+    pills: [
+      {t:'Zinc — aç karnına', c:'supp'},
+      {t:'Atorvastatin 20mg', c:'drug'},
+    ]
+  });
+  items.push({ time: '01:30', title: 'Uyku Öncesi',
+    pills: [{t:'Magnesium', c:'supp'}, {t:'Ocean Extra Mag', c:'supp'}]
+  });
+
+  return items;
+}
+
+// ─── WORKOUT DATA ─────────────────────────────────────────────────────────
+const WORKOUTS = {
+  push1: {
+    label: 'PUSH 1 — GÖĞÜS / OMUZ / TRİCEP',
+    color: 'var(--push)',
+    groups: [
+      { muscle: 'GÖĞÜS', exs: [
+        { name: 'Chest Press (Flat)',  brand: 'Technogym / Panatta' },
+        { name: 'Incline Chest Press', brand: 'Technogym Element+' },
+        { name: 'Pec Deck / Butterfly',brand: 'Technogym / Panatta' },
+      ]},
+      { muscle: 'OMUZ', exs: [
+        { name: 'Shoulder Press',   brand: 'Technogym Pure / Panatta' },
+        { name: 'Lateral Raise',    brand: 'Technogym Artis' },
+      ]},
+      { muscle: 'TRİCEP', exs: [
+        { name: 'Tricep Extension', brand: 'Panatta / Technogym' },
+        { name: 'Tricep Dip',       brand: 'Technogym Pure' },
+      ]},
+    ]
+  },
+  pull1: {
+    label: 'PULL 1 — SIRT / BİCEP / ARKA OMUZ',
+    color: 'var(--pull)',
+    groups: [
+      { muscle: 'SIRT', exs: [
+        { name: 'Lat Pulldown',  brand: 'Technogym / Panatta' },
+        { name: 'Seated Row',    brand: 'Technogym Element+' },
+        { name: 'Low Row',       brand: 'Panatta' },
+      ]},
+      { muscle: 'ARKA OMUZ', exs: [
+        { name: 'Rear Delt Fly', brand: 'Technogym / Panatta' },
+      ]},
+      { muscle: 'BİCEP', exs: [
+        { name: 'Bicep Curl',    brand: 'Technogym Pure' },
+        { name: 'Preacher Curl', brand: 'Panatta / Technogym' },
+      ]},
+    ]
+  },
+  legs: {
+    label: 'LEGS — ÇAPRAZ BAĞ DOSTU',
+    color: 'var(--legs)',
+    groups: [
+      { muscle: 'QUAD', exs: [
+        { name: 'Leg Extension',         brand: 'Technogym / Panatta' },
+        { name: 'Leg Press 45° (kısa ROM)', brand: 'Technogym / Panatta', warn: true },
+      ]},
+      { muscle: 'HAMSTRİNG', exs: [
+        { name: 'Lying Leg Curl',   brand: 'Technogym / Panatta' },
+        { name: 'Seated Leg Curl',  brand: 'Technogym Element+' },
+      ]},
+      { muscle: 'GLUTE', exs: [
+        { name: 'Hip Abductor',      brand: 'Technogym / Panatta' },
+        { name: 'Glute Kickback',    brand: 'Technogym Artis' },
+      ]},
+      { muscle: 'BALDIR', exs: [
+        { name: 'Seated Calf Raise', brand: 'Technogym / Panatta' },
+      ]},
+    ]
+  },
+  push2: {
+    label: 'PUSH 2 — GÖĞÜS / OMUZ / TRİCEP',
+    color: 'var(--push)',
+    groups: [
+      { muscle: 'GÖĞÜS', exs: [
+        { name: 'Chest Fly (Kablo)',     brand: 'Technogym Dual Adjustable' },
+        { name: 'Decline Chest Press',   brand: 'Panatta / Technogym' },
+        { name: 'Incline Pec Deck',      brand: 'Technogym Pure' },
+      ]},
+      { muscle: 'OMUZ', exs: [
+        { name: 'Lateral Raise',   brand: 'Technogym Artis' },
+        { name: 'Front Raise',     brand: 'Technogym Dual Adjustable' },
+      ]},
+      { muscle: 'TRİCEP', exs: [
+        { name: 'Overhead Tricep Ext.', brand: 'Panatta / Technogym' },
+        { name: 'Tricep Pushdown',      brand: 'Technogym Dual Adjustable' },
+      ]},
+    ]
+  },
+  pull2: {
+    label: 'PULL 2 — SIRT / BİCEP / ARKA OMUZ',
+    color: 'var(--pull)',
+    groups: [
+      { muscle: 'SIRT', exs: [
+        { name: 'Wide Grip Lat Pulldown', brand: 'Technogym / Panatta' },
+        { name: 'High Row',              brand: 'Panatta' },
+        { name: 'T-Bar Row',             brand: 'Technogym / Panatta' },
+      ]},
+      { muscle: 'ARKA OMUZ', exs: [
+        { name: 'Face Pull (Kablo)', brand: 'Technogym Dual Adjustable' },
+      ]},
+      { muscle: 'BİCEP', exs: [
+        { name: 'Hammer Curl',          brand: 'Technogym Dual Adjustable' },
+        { name: 'Concentration Curl',   brand: 'Panatta' },
+      ]},
+    ]
+  },
+};
+
+const WORKOUT_BY_DOW = { 1:'push1', 2:'pull1', 3:'legs', 4:'push2', 5:'pull2' };
+
+// ─── MEALS ────────────────────────────────────────────────────────────────
+function getMeals(dow) {
+  const train = isTrainDay(dow);
+  if (train) return [
+    { time:'09:30', title:'Kahvaltı',      body:'6 yumurta beyazı + 1 tam\n80g yulaf + süt\n1 muz',     macro:'~550 kcal | P:45g' },
+    { time:'12:30', title:'Öğle',          body:'200g tavuk göğsü\n150g pirinç\nSalata',                macro:'~520 kcal | P:55g' },
+    { time:'15:30', title:'Pre-Workout',   body:'60g rice cream\n1 muz',                                 macro:'~320 kcal | K:72g' },
+    { time:'19:00', title:'Post-Workout',  body:'40g whey protein\n60g rice cream',                      macro:'~390 kcal | P:37g' },
+    { time:'20:00', title:'Akşam',         body:'200g et / ton balığı\n200g patates\nSebze',             macro:'~550 kcal | P:52g' },
+    { time:'22:00', title:'Gece',          body:'200g süzme peynir',                                     macro:'~180 kcal | P:28g' },
+  ];
+  return [
+    { time:'09:30', title:'Kahvaltı',    body:'4 yumurta beyazı + 1 tam\n60g yulaf\n1 muz',      macro:'~430 kcal | P:35g' },
+    { time:'12:00', title:'Post-Swim',   body:'40g whey protein\n1 muz / 30g bal',                macro:'~270 kcal | P:36g' },
+    { time:'12:30', title:'Öğle',        body:'200g tavuk göğsü\n100g pirinç\nSalata',           macro:'~430 kcal | P:52g' },
+    { time:'15:30', title:'Ara Öğün',    body:'200g süzme peynir\n1 avuç badem',                  macro:'~260 kcal | P:30g' },
+    { time:'19:30', title:'Akşam',       body:'200g balık / tavuk\nBol sebze\nKüçük patates',    macro:'~420 kcal | P:48g' },
+    { time:'22:00', title:'Gece',        body:'150g Yunan yoğurdu',                               macro:'~130 kcal | P:18g' },
+  ];
+}
+
+// ─── RENDER ──────────────────────────────────────────────────────────────
+let selectedDow = -1;
+
+function timeToMins(t) {
+  const [h,m] = t.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function renderDay(dow) {
+  selectedDow = dow;
+  const week = getCurrentWeek();
+  const schedule = getSchedule(dow, week);
+  const meals    = getMeals(dow);
+  const workoutKey = WORKOUT_BY_DOW[dow];
+  const workout  = workoutKey ? WORKOUTS[workoutKey] : null;
+  const dt = DAY_TYPES[dow];
+
+  const now = new Date();
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+  const isToday = (now.getDay() === dow);
+
+  // Badges
+  const trainBadge = isTrainDay(dow)
+    ? `<span class="badge" style="background:rgba(255,107,138,0.12);color:var(--push)">${dt.name}</span>` : '';
+  const swimBadge = isSwimDay(dow)
+    ? `<span class="badge" style="background:rgba(107,232,255,0.12);color:var(--swim)">🏊 Yüzme 45–60dk</span>` : '';
+  const injBadge = `<span class="badge" style="background:rgba(255,159,107,0.12);color:var(--inj);border:1px solid rgba(255,159,107,0.3)">💉 Günlük Enj.</span>`;
+  const arimBadge = isArimDay()
+    ? `<span class="badge" style="background:rgba(192,107,255,0.12);color:var(--arim);border:1px solid rgba(192,107,255,0.3)">Arimidex</span>` : '';
+  const retaBadge = isRetaDay(dow)
+    ? `<span class="badge" style="background:rgba(107,212,255,0.12);color:var(--food);border:1px solid rgba(107,212,255,0.3)">Reta 3mg</span>` : '';
+
+  // Phase notice
+  let phaseHTML = '';
+  if (week >= 7) {
+    phaseHTML = `<div class="phase-notice" style="background:rgba(192,107,255,0.06);border-color:rgba(192,107,255,0.3);color:var(--arim)">
+      <strong>Haf. ${week} — Tren + Oxandrolone</strong><br>Work setler: <strong>6 rep</strong>. Ağırlığı artır. Oxa 40mg/gün.
+    </div>`;
+  } else if (week >= 6) {
+    phaseHTML = `<div class="phase-notice" style="background:rgba(107,159,255,0.06);border-color:rgba(107,159,255,0.3);color:var(--pull)">
+      <strong>Haf. ${week} — Tren Başladı</strong><br>Work setler: <strong>8 rep</strong>. Tren Ace ~21mg/gün eklendi.
+    </div>`;
+  } else if (week > 0) {
+    phaseHTML = `<div class="phase-notice" style="background:rgba(168,255,107,0.06);border-color:rgba(168,255,107,0.2);color:var(--supp)">
+      <strong>Haf. ${week} — Temel Dönem</strong><br>Work setler: <strong>8 rep</strong>. Test + Mast + GH.
+    </div>`;
+  }
+
+  // Timeline
+  let timelineHTML = schedule.map(item => {
+    const mins = timeToMins(item.time);
+    let cls = '';
+    if (isToday) {
+      if (mins < nowMins - 30) cls = 'past';
+      else if (Math.abs(mins - nowMins) <= 30) cls = 'now';
+    }
+    const pillsHTML = item.pills.map(p =>
+      `<span class="pill pill-${p.c}">${p.t}</span>`
+    ).join('');
+    return `<div class="t-item ${cls}">
+      <div class="t-time">${item.time}</div>
+      <div class="t-body">
+        <div class="t-title">${item.title}</div>
+        <div class="t-pills">${pillsHTML}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Workout
+  let workoutHTML = '';
+  if (workout) {
+    const w7 = week >= 7;
+    const repStr = w7 ? '6 rep' : '8 rep';
+    const warmStr = w7 ? '12 rep @%45' : '15 rep @%45';
+    const groupsHTML = workout.groups.map(g => {
+      const exsHTML = g.exs.map(ex => `
+        <div class="exercise-row">
+          <div>
+            <div class="ex-name">${ex.name}${ex.warn ? ' <span style="color:var(--push);font-size:10px">⚠ diz 90° altına inme</span>' : ''}</div>
+            <div class="ex-brand">${ex.brand}</div>
+          </div>
+          <div class="ex-sets">
+            <span class="warm">${warmStr}</span>
+            <span class="work">${repStr} × 2</span>
+          </div>
+        </div>`).join('');
+      return `<div class="workout-group">
+        <div class="muscle-name">${g.muscle}</div>
+        ${exsHTML}
+      </div>`;
+    }).join('');
+
+    workoutHTML = `<div class="workout-section">
+      <div class="workout-header" style="color:${workout.color}">${workout.label}</div>
+      ${groupsHTML}
+    </div>`;
+  }
+
+  // Meals
+  const mealsHTML = meals.map(m => `
+    <div class="meal-card">
+      <div class="meal-time">${m.time}</div>
+      <div class="meal-title">${m.title}</div>
+      <div class="meal-body">${m.body.replace(/\n/g,'<br>')}</div>
+      <div class="meal-macro">${m.macro}</div>
+    </div>`).join('');
+
+  const totalKcal = isTrainDay(dow) ? '~2100' : '~1800';
+  const totalP    = isTrainDay(dow) ? '~225g' : '~210g';
+  const totalK    = isTrainDay(dow) ? '~210g' : '~150g';
+
+  document.getElementById('day-content').innerHTML = `
+    <div class="day-header-badge">${trainBadge}${swimBadge}${injBadge}${arimBadge}${retaBadge}</div>
+    ${phaseHTML}
+    <div class="timeline">${timelineHTML}</div>
+    ${workoutHTML}
+    <div class="meal-section">${mealsHTML}</div>
+    <div class="macro-strip">
+      <div class="macro-box"><div class="macro-val" style="color:var(--drug)">${totalKcal}</div><div class="macro-lbl">kcal</div></div>
+      <div class="macro-box"><div class="macro-val" style="color:var(--supp)">${totalP}</div><div class="macro-lbl">protein</div></div>
+      <div class="macro-box"><div class="macro-val" style="color:var(--pull)">${totalK}</div><div class="macro-lbl">karb</div></div>
+      <div class="macro-box"><div class="macro-val" style="color:var(--muted)">&lt;40g</div><div class="macro-lbl">yağ</div></div>
+    </div>
+  `;
+
+  // Update tabs
+  document.querySelectorAll('.day-tab').forEach(tab => {
+    tab.classList.toggle('active', parseInt(tab.dataset.dow) === dow);
+  });
+}
+
+function renderTabs() {
+  const now = new Date();
+  const todayDow = now.getDay();
+  const container = document.getElementById('day-tabs');
+  container.innerHTML = '';
+  // Show 7 days starting from Monday (1)
+  const startDow = 1; // Monday
+  for (let i = 0; i < 7; i++) {
+    const dow = (startDow + i) % 7;
+    // Find how many days from today to this dow
+    let diff = dow - todayDow;
+    if (diff < 0) diff += 7;
+    const date = new Date(now);
+    date.setDate(date.getDate() + diff);
+    const dt = DAY_TYPES[dow];
+    const isToday = dow === todayDow;
+    const tab = document.createElement('div');
+    tab.className = `day-tab ${dt.color} ${isToday ? 'today' : ''} ${dow === selectedDow ? 'active' : ''}`;
+    tab.dataset.dow = dow;
+    tab.innerHTML = `<span class="day-name">${DAYS[dow]}</span><span class="day-num">${date.getDate()}</span><span class="day-type">${dt.label}</span>`;
+    tab.onclick = () => renderDay(dow);
+    container.appendChild(tab);
+  }
+}
+
+// ─── CLOCK ────────────────────────────────────────────────────────────────
+function updateClock() {
+  const now = new Date();
+  const h = String(now.getHours()).padStart(2,'0');
+  const m = String(now.getMinutes()).padStart(2,'0');
+  document.getElementById('time-now').textContent = `${h}:${m}`;
+
+  const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  document.getElementById('date-str').textContent =
+    `${now.getDate()} ${months[now.getMonth()]} ${now.getFullYear()} — ${DAYS[now.getDay()]}`;
+
+  // Next item
+  if (selectedDow === now.getDay()) {
+    const week = getCurrentWeek();
+    const sched = getSchedule(now.getDay(), week);
+    const nowMins = now.getHours() * 60 + now.getMinutes();
+    const next = sched.find(s => timeToMins(s.time) > nowMins);
+    document.getElementById('next-text').textContent = next
+      ? `${next.time} — ${next.title}`
+      : 'Bugün tamamlandı 🎉';
+  }
+}
+
+// ─── CYCLE PAGE ───────────────────────────────────────────────────────────
+function renderCycle() {
+  const week = getCurrentWeek();
+  const container = document.getElementById('cycle-content');
+  let html = '';
+  for (let w = 1; w <= 12; w++) {
+    const isActive = w === week;
+    const cls = w >= 7 ? 'phase3' : w >= 6 ? 'phase2' : '';
+    const activeCls = isActive ? 'active-week' : '';
+    let pills = `
+      <span class="pill pill-inj">Test P 400mg</span>
+      <span class="pill pill-inj">Mast 500mg</span>
+      <span class="pill pill-inj">GH 3 IU/gün</span>
+      <span class="pill pill-arim">Arimidex EOD</span>
+      <span class="pill pill-drug">Ator 20mg</span>
+      <span class="pill pill-drug">Reta 3mg/Pzt</span>
+    `;
+    if (w >= 6)  pills += `<span class="pill pill-drug">Tren A 150mg</span>`;
+    if (w >= 7)  pills += `<span class="pill pill-drug">Oxa 40mg/gün</span>`;
+    let note = '';
+    if (w===1) note = 'Başlangıç';
+    else if (w===6) note = '+ Tren Acetate';
+    else if (w===7) note = '+ Oxandrolone';
+    else if (w===12) note = 'Son hafta — PCT hazırlık';
+    html += `<div class="week-row ${cls} ${activeCls}">
+      <div class="week-num">HAF. ${w}${isActive?' ◀':''}</div>
+      <div class="week-pills">${pills}${note?`<span class="pill" style="background:rgba(255,255,255,0.05);color:var(--muted)">${note}</span>`:''}</div>
+    </div>`;
+  }
+  container.innerHTML = html;
+
+  // Settings current week
+  document.getElementById('current-week-display').textContent = week > 0 ? `${week}. hafta` : 'Başlamadı';
+}
+
+// ─── NOTIFICATIONS ────────────────────────────────────────────────────────
+function requestNotifications() {
+  if (!('Notification' in window)) {
+    showToast('Bu tarayıcı bildirimleri desteklemiyor');
+    return;
+  }
+  Notification.requestPermission().then(perm => {
+    if (perm === 'granted') {
+      document.getElementById('notif-btn').classList.add('active');
+      showToast('✓ Bildirimler açık! Scheduler ayarlanıyor...');
+      scheduleNotifications();
+    } else {
+      showToast('Bildirim izni reddedildi');
+    }
+  });
+}
+
+function scheduleNotifications() {
+  const week = getCurrentWeek();
+  const now = new Date();
+  const dow = now.getDay();
+  const sched = getSchedule(dow, week);
+  const nowMins = now.getHours() * 60 + now.getMinutes();
+
+  sched.forEach(item => {
+    const itemMins = timeToMins(item.time);
+    let delay = (itemMins - nowMins) * 60 * 1000;
+    if (delay <= 0) delay += 24 * 3600 * 1000;
+    setTimeout(() => {
+      if (Notification.permission === 'granted') {
+        const pillText = item.pills.map(p => p.t).join(' · ');
+        new Notification(item.title, {
+          body: pillText,
+          icon: '/icon.png',
+          badge: '/icon.png',
+        });
+      }
+    }, delay);
+  });
+}
+
+// ─── NAVIGATION ───────────────────────────────────────────────────────────
+function switchPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`page-${page}`).classList.add('active');
+  document.getElementById(`nav-${page}`).classList.add('active');
+  if (page === 'cycle') renderCycle();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  const todayDow = new Date().getDay();
+  renderDay(todayDow);
+  renderTabs();
+  updateClock();
+  setInterval(updateClock, 30000);
+
+  if (Notification.permission === 'granted') {
+    document.getElementById('notif-btn').classList.add('active');
+    scheduleNotifications();
+  }
+});
+</script>
+</body>
+</html>
